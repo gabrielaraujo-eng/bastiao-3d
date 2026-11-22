@@ -15,6 +15,25 @@ const C = { cols: 20, rows: 12, cell: 32 };
 let state = 'menu', gold = 200, lives = 20, wave = 0, score = 0, selected = 'arrow', speed = 1, muted = false;
 let towers = [], enemies = [], selectedCell = { x: 3, y: 3 }, last = 0, spawnLeft = 0, spawnClock = 0, pausedAt = 0;
 const $2 = s => document.querySelector(s);
+const HI_MAX_2D = 1000000000, HI_KEY_2D = 'bastiao3d-hi-1p';
+function readHighScore2d() {
+  try {
+    const raw = localStorage.getItem(HI_KEY_2D);
+    if (raw === null) return 0;
+    if (!/^\d+$/.test(raw)) throw new Error('recorde inválido');
+    const value = Number(raw);
+    if (!Number.isSafeInteger(value) || value < 0 || value > HI_MAX_2D) throw new Error('recorde fora do limite');
+    return value;
+  } catch (e) {
+    try { localStorage.removeItem(HI_KEY_2D); } catch (ignored) {}
+    return 0;
+  }
+}
+function writeHighScore2d(value) {
+  const scoreValue = Number.isFinite(value) ? Math.max(0, Math.min(HI_MAX_2D, Math.floor(value))) : 0;
+  try { localStorage.setItem(HI_KEY_2D, String(scoreValue)); } catch (e) {}
+  return scoreValue;
+}
 const pathKey = (x, y) => x + ',' + y;
 const pathSet = new Set(PATH.map(p => pathKey(p.x, p.y)));
 const sound = () => {};
@@ -22,7 +41,7 @@ function resize2d() { const w = Math.max(320, $2('#stage').clientWidth); canvas2
 addEventListener('resize', resize2d); resize2d();
 function show2dNotice() { $2('#help').innerHTML = '<b>Modo 2D simplificado:</b> WebGL/Three.js não está disponível. A jogabilidade de defesa continua ativa com visual 2D. <br>Toque no mapa para selecionar uma célula e confirme a ação nos controles touch.'; }
 function buildShop2d() { $2('#shop').innerHTML = Object.entries(TYPES2D).map(([k, d], i) => `<button class="tw" data-t="${k}" style="--c:${d.col}"><i></i><b>${i + 1}. ${d.n}</b><span>${d.cost}</span><small>Modo 2D simplificado</small></button>`).join(''); }
-function showMenu2d() { state = 'menu'; $2('#overlay').innerHTML = '<div class="card"><h2>Bastião 3D — modo 2D</h2><p>WebGL ou Three.js não pôde ser carregado. Este modo simplificado mantém construção, ondas e defesa disponíveis.</p><button class="go" data-a="start">Jogar</button><div class="hi">Recorde local: ' + (localStorage.getItem('bastiao3d-hi-1p') || 0) + ' pontos</div></div>'; $2('#overlay').classList.add('on'); }
+function showMenu2d() { state = 'menu'; $2('#overlay').innerHTML = '<div class="card"><h2>Bastião 3D — modo 2D</h2><p>WebGL ou Three.js não pôde ser carregado. Este modo simplificado mantém construção, ondas e defesa disponíveis.</p><button class="go" data-a="start">Jogar</button><div class="hi">Recorde local: ' + readHighScore2d() + ' pontos</div></div>'; $2('#overlay').classList.add('on'); }
 function reset2d() { gold = 200; lives = 20; wave = 0; score = 0; towers = []; enemies = []; selected = 'arrow'; spawnLeft = 0; state = 'play'; $2('#overlay').classList.remove('on'); }
 function startWave2d() { if (state !== 'play' || spawnLeft > 0 || enemies.length) return; wave++; spawnLeft = 5 + wave * 2; spawnClock = 0; }
 function towerAt(x, y) { return towers.find(t => t.x === x && t.y === y); }
@@ -49,7 +68,7 @@ function update2d(dt) {
   if (!spawnLeft && !enemies.length && wave) { gold += 20 + wave * 3; if (wave >= 30) finish2d(true); }
   if (lives <= 0) finish2d(false);
 }
-function finish2d(win) { state = 'end'; const best = Math.max(+localStorage.getItem('bastiao3d-hi-1p') || 0, score); localStorage.setItem('bastiao3d-hi-1p', best); $2('#overlay').innerHTML = `<div class="card"><h2>${win ? 'Vitória!' : 'A base caiu'}</h2><p>${win ? 'Você segurou as 30 ondas no modo 2D.' : 'A defesa terminou na onda ' + wave + '.'}</p><p>Pontos: <b>${score}</b> · Recorde: ${best}</p><button class="go" data-a="menu">Menu principal</button></div>`; $2('#overlay').classList.add('on'); }
+function finish2d(win) { state = 'end'; const best = Math.max(readHighScore2d(), Math.max(0, Math.min(HI_MAX_2D, Math.floor(score)))); writeHighScore2d(best); $2('#overlay').innerHTML = `<div class="card"><h2>${win ? 'Vitória!' : 'A base caiu'}</h2><p>${win ? 'Você segurou as 30 ondas no modo 2D.' : 'A defesa terminou na onda ' + wave + '.'}</p><p>Pontos: <b>${score}</b> · Recorde: ${best}</p><button class="go" data-a="menu">Menu principal</button></div>`; $2('#overlay').classList.add('on'); }
 function draw2d() {
   const s = C.cell; ctx2d.clearRect(0, 0, canvas2d.width, canvas2d.height); ctx2d.fillStyle = '#16322d'; ctx2d.fillRect(0, 0, C.cols * s, C.rows * s);
   for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) { ctx2d.fillStyle = pathSet.has(pathKey(x, y)) ? '#a98e5e' : ((x + y) % 2 ? '#2c5a4a' : '#275244'); ctx2d.fillRect(x * s + 1, y * s + 1, s - 2, s - 2); }

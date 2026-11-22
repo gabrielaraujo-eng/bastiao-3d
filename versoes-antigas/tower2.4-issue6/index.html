@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bastião 3D — jogo de navegador</title>
+<meta name="description" content="Tower defense em 3D: construa defesas, chame ondas e proteja o bastião até a última batalha.">
+<meta name="theme-color" content="#132536">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://gabrielaraujo-eng.github.io/bastiao-3d/">
+<link rel="icon" type="image/png" href="./assets/bastiao-3d-favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gabriel Lucio Games">
+<meta property="og:url" content="https://gabrielaraujo-eng.github.io/bastiao-3d/">
+<meta property="og:title" content="Bastião 3D — jogo de navegador">
+<meta property="og:description" content="Tower defense em 3D: construa defesas, chame ondas e proteja o bastião até a última batalha.">
+<meta property="og:image" content="https://gabrielaraujo-eng.github.io/bastiao-3d/assets/bastiao-3d-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Banner oficial de Bastião 3D">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bastião 3D — jogo de navegador">
+<meta name="twitter:description" content="Tower defense em 3D: construa defesas, chame ondas e proteja o bastião até a última batalha.">
+<meta name="twitter:image" content="https://gabrielaraujo-eng.github.io/bastiao-3d/assets/bastiao-3d-banner.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <h1>Bastião 3D</h1>
+      <div class="stat"><small>Vidas</small><b id="hLives">20</b></div>
+      <div class="stat"><small>Onda</small><b id="hWave">0/30</b></div>
+      <div class="stat"><small>Inimigos</small><b id="hEnemies">0</b></div>
+      <div class="stat"><small>Pontos</small><b id="hScore">0</b></div>
+      <div class="stat"><small>Próxima onda</small><b id="hTimer">—</b></div>
+    </header>
+
+    <main>
+      <div id="stage">
+        <canvas id="game"></canvas>
+        <div id="overlay"></div>
+      </div>
+
+      <aside id="side">
+        <h2>Torres</h2>
+        <div id="shop"></div>
+        <div id="players"></div>
+        <div id="preview"></div>
+        <div id="controls">
+          <button id="bWave">Chamar onda (Espaço)</button>
+          <button id="bFix">Reparar base: +2 vidas (150)</button>
+          <button id="bPause">Pausar (P)</button>
+          <button id="bSpeed">Velocidade 1x</button>
+          <button id="bMute">Som: ligado</button>
+        </div>
+        <div id="touch-controls" aria-label="Ações touch para a célula selecionada">
+          <strong>Controles touch</strong>
+          <span>Toque no mapa para selecionar uma célula e confirme uma ação:</span>
+          <div class="touch-actions">
+            <button type="button" data-touch-action="place">Construir / melhorar</button>
+            <button type="button" data-touch-action="sell">Vender torre</button>
+            <button type="button" data-touch-action="tgt">Trocar alvo</button>
+            <button type="button" data-touch-action="abil">Usar habilidade</button>
+            <button type="button" data-touch-action="fix">Reparar base</button>
+          </div>
+        </div>
+        <div id="help"></div>
+      </aside>
+    </main>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script>
+    (() => {
+      const probe = document.createElement('canvas');
+      let webgl = false;
+      try { webgl = !!(probe.getContext('webgl') || probe.getContext('experimental-webgl')); } catch (e) {}
+      const canUse3d = () => {
+        if (!window.THREE || !webgl) return false;
+        try {
+          const test = document.createElement('canvas');
+          const renderer = new THREE.WebGLRenderer({ canvas: test, antialias: false, failIfMajorPerformanceCaveat: true });
+          renderer.dispose(); return true;
+        } catch (e) { return false; }
+      };
+      const script = document.createElement('script');
+      script.src = canUse3d() ? 'game.js' : (window.THREE ? 'fallback2d.js' : 'vendor/three.r128.min.js');
+      script.onload = () => {
+        if (script.src.endsWith('three.r128.min.js')) {
+          const next = document.createElement('script'); next.src = canUse3d() ? 'game.js' : 'fallback2d.js'; document.body.appendChild(next);
+        }
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

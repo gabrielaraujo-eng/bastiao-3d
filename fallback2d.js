@@ -69,10 +69,17 @@ function update2d(dt) {
   if (lives <= 0) finish2d(false);
 }
 function finish2d(win) { state = 'end'; const best = Math.max(readHighScore2d(), Math.max(0, Math.min(HI_MAX_2D, Math.floor(score)))); writeHighScore2d(best); $2('#overlay').innerHTML = `<div class="card"><h2>${win ? 'Vitória!' : 'A base caiu'}</h2><p>${win ? 'Você segurou as 30 ondas no modo 2D.' : 'A defesa terminou na onda ' + wave + '.'}</p><p>Pontos: <b>${score}</b> · Recorde: ${best}</p><button class="go" data-a="menu">Menu principal</button></div>`; $2('#overlay').classList.add('on'); }
+let selectionKey2d = '';
 function draw2d() {
   const s = C.cell; ctx2d.clearRect(0, 0, canvas2d.width, canvas2d.height); ctx2d.fillStyle = '#16322d'; ctx2d.fillRect(0, 0, C.cols * s, C.rows * s);
   for (let y = 0; y < C.rows; y++) for (let x = 0; x < C.cols; x++) { ctx2d.fillStyle = pathSet.has(pathKey(x, y)) ? '#a98e5e' : ((x + y) % 2 ? '#2c5a4a' : '#275244'); ctx2d.fillRect(x * s + 1, y * s + 1, s - 2, s - 2); }
-  ctx2d.strokeStyle = '#f2b134'; ctx2d.lineWidth = 2; ctx2d.strokeRect(selectedCell.x * s + 2, selectedCell.y * s + 2, s - 4, s - 4);
+  ctx2d.strokeStyle = '#fff'; ctx2d.lineWidth = 3; ctx2d.setLineDash([5, 3]); ctx2d.strokeRect(selectedCell.x * s + 2, selectedCell.y * s + 2, s - 4, s - 4); ctx2d.setLineDash([]);
+  ctx2d.strokeStyle = '#f2b134'; ctx2d.lineWidth = 2; ctx2d.beginPath(); ctx2d.moveTo(selectedCell.x * s + 5, selectedCell.y * s + 5); ctx2d.lineTo((selectedCell.x + 1) * s - 5, (selectedCell.y + 1) * s - 5); ctx2d.moveTo((selectedCell.x + 1) * s - 5, selectedCell.y * s + 5); ctx2d.lineTo(selectedCell.x * s + 5, (selectedCell.y + 1) * s - 5); ctx2d.stroke();
+  const selectedTower = towerAt(selectedCell.x, selectedCell.y), selectedDef = TYPES2D[selectedTower ? selectedTower.type : selected];
+  const selectedOk = !!selectedTower || (!pathSet.has(pathKey(selectedCell.x, selectedCell.y)) && gold >= selectedDef.cost);
+  const selectionKey = `${selectedCell.x},${selectedCell.y}:${selectedTower ? selectedTower.type + selectedTower.level : selected}:${selectedOk}`;
+  const status = $2('#selection-status');
+  if (status && selectionKey2d !== selectionKey) { selectionKey2d = selectionKey; status.classList.toggle('bad', !selectedOk); status.textContent = selectedTower ? `◆ Célula ${selectedCell.x + 1},${selectedCell.y + 1}: ${selectedDef.n} nível ${selectedTower.level}.` : selectedOk ? `✓ Célula ${selectedCell.x + 1},${selectedCell.y + 1} disponível para construir ${selectedDef.n}.` : `⚠ Célula ${selectedCell.x + 1},${selectedCell.y + 1} bloqueada ou sem ouro para ${selectedDef.n}.`; }
   towers.forEach(t => { const d = TYPES2D[t.type]; ctx2d.fillStyle = d.col; ctx2d.beginPath(); ctx2d.arc((t.x + .5) * s, (t.y + .5) * s, s * (.24 + t.level * .06), 0, 7); ctx2d.fill(); ctx2d.fillStyle = '#09201a'; ctx2d.font = `${Math.max(10, s * .28)}px sans-serif`; ctx2d.textAlign = 'center'; ctx2d.fillText(t.level, (t.x + .5) * s, (t.y + .6) * s); });
   enemies.forEach(e => { ctx2d.fillStyle = '#ef5b5b'; ctx2d.beginPath(); ctx2d.arc(e.x * s, (e.y + .5) * s, s * .25, 0, 7); ctx2d.fill(); ctx2d.fillStyle = '#1b1111'; ctx2d.fillRect(e.x * s - s * .25, e.y * s + s * .08, s * .5 * (e.hp / e.max), 3); });
   ctx2d.fillStyle = '#7fd28a'; ctx2d.fillRect(19 * s, 5.2 * s, .8 * s, 1.6 * s);

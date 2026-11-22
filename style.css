@@ -48,6 +48,8 @@ canvas{display:block;width:100%;border-radius:10px;border:1px solid var(--line);
 .touch-actions button:hover,.touch-actions button:focus-visible{border-color:var(--p1);outline:2px solid var(--p1);outline-offset:1px}
 #preview{margin:0 0 10px;font-size:.82rem;color:var(--muted);line-height:1.5;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 #preview b{color:var(--text)}
+#selection-status{margin-top:8px;padding:8px 10px;border:2px solid var(--p2);border-radius:8px;background:#092522;color:var(--text);font-size:.82rem;line-height:1.35;font-weight:600}
+#selection-status.bad{border-color:var(--bad);background:#351d22}
 #help{margin-top:10px;font-size:.76rem;color:var(--muted);line-height:1.5}
 #help kbd{background:#0e1b1a;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--text)}
 

@@ -893,6 +893,10 @@ function callWave() {
   if (b > 0) float(480, 60, '+' + b + ' ouro de bônus', '#ffd966');
   startWave();
 }
+function confirmTouchAction(kind) {
+  if (!G || G.state !== 'play') return;
+  act(G.players[0], kind);
+}
 
 /* ---------- Entrada ---------- */
 document.addEventListener('click', e => {
@@ -903,7 +907,7 @@ document.addEventListener('click', e => {
   else if (d.a === 'menu') { G = newGame(M); showMenu(); }
   else if (d.a === 'resume') togglePause();
   else if (d.a === 'continue') { G.state = 'play'; $('#overlay').classList.remove('on'); }
-  else if (d.touchAction && G) act(G.players[0], d.touchAction);
+  else if (d.touchAction) confirmTouchAction(d.touchAction);
   else if (d.t && G) G.players[0].sel = d.t;
   b.blur();
 });
@@ -941,6 +945,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); CAM.dist = Math.max(9, M
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('touchstart', e => { if (!G || G.state !== 'play') return; e.preventDefault(); mouseCell(e.touches[0]); }, { passive: false });
 cv.addEventListener('touchmove', e => { if (G) { e.preventDefault(); mouseCell(e.touches[0]); } }, { passive: false });
+cv.addEventListener('touchend', e => { if (G && G.state === 'play') e.preventDefault(); }, { passive: false });
 
 document.addEventListener('keydown', e => {
   if (!G) return;

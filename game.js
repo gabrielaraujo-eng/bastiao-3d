@@ -869,6 +869,7 @@ document.addEventListener('click', e => {
   else if (d.a === 'menu') { G = newGame(M); showMenu(); }
   else if (d.a === 'resume') togglePause();
   else if (d.a === 'continue') { G.state = 'play'; $('#overlay').classList.remove('on'); }
+  else if (d.touchAction && G) act(G.players[0], d.touchAction);
   else if (d.t && G) G.players[0].sel = d.t;
   b.blur();
 });
@@ -904,7 +905,7 @@ addEventListener('mouseup', () => drag = null);
 cv.addEventListener('mousemove', e => G && !drag && mouseCell(e));
 cv.addEventListener('wheel', e => { e.preventDefault(); CAM.dist = Math.max(9, Math.min(32, CAM.dist + Math.sign(e.deltaY) * 1.2)); }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('touchstart', e => { if (!G || G.state !== 'play') return; e.preventDefault(); mouseCell(e.touches[0]); act(G.players[0], 'place'); }, { passive: false });
+cv.addEventListener('touchstart', e => { if (!G || G.state !== 'play') return; e.preventDefault(); mouseCell(e.touches[0]); }, { passive: false });
 cv.addEventListener('touchmove', e => { if (G) { e.preventDefault(); mouseCell(e.touches[0]); } }, { passive: false });
 
 document.addEventListener('keydown', e => {

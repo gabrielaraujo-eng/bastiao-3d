@@ -743,6 +743,21 @@ function draw() {
     c.grp.position.set(p.cx + .5, 0, p.cy + .5);
     c.disc.scale.set(rng, 1, rng); c.ring.scale.set(rng, 1, rng);
     c.disc.material.color.setHex(col); c.ring.material.color.setHex(col);
+    c.disc.material.opacity = ok ? .12 : .24; c.ring.material.opacity = ok ? .9 : 1;
+    c.edges.material.color.setHex(ok ? 0xffffff : 0xff3333);
+
+    const status = document.getElementById('selection-status');
+    if (status) {
+      const statusKey = `${i}:${p.cx},${p.cy}:${t ? t.type + t.lvl + t.mode : d.n}:${ok}`;
+      if (status.dataset.key !== statusKey) {
+        status.dataset.key = statusKey; status.classList.toggle('bad', !ok);
+        status.textContent = t
+          ? `◆ Jogador ${i + 1}: célula ${p.cx + 1},${p.cy + 1}. ${d.n} nível ${t.lvl}; mira ${MODES[t.mode]}.`
+          : ok
+            ? `✓ Jogador ${i + 1}: célula ${p.cx + 1},${p.cy + 1} disponível para construir ${d.n}.`
+            : `⚠ Jogador ${i + 1}: célula ${p.cx + 1},${p.cy + 1} bloqueada ou sem ouro para ${d.n}.`;
+      }
+    }
 
     const el = document.getElementById('tip' + i); if (!el) return;
     el.textContent = t

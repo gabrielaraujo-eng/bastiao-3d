@@ -433,7 +433,7 @@ function buildWorld() {
     const disc = new THREE.Mesh(gDisc, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .08, depthWrite: false })); disc.position.y = .04;
     const ring = new THREE.Mesh(gRing, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); ring.position.y = .05;
     grp.add(edges, disc, ring); world.add(grp);
-    return { grp, disc, ring };
+    return { grp, edges, disc, ring };
   });
 }
 

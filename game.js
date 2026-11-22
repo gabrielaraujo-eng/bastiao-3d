@@ -816,6 +816,25 @@ function updateHUD() {
 
 /* ---------- Telas ---------- */
 const hiKey = () => 'bastiao3d-hi-' + M.mode + 'p';
+const HI_MAX = 1000000000;
+function readHighScore(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return 0;
+    if (!/^\d+$/.test(raw)) throw new Error('recorde inválido');
+    const value = Number(raw);
+    if (!Number.isSafeInteger(value) || value < 0 || value > HI_MAX) throw new Error('recorde fora do limite');
+    return value;
+  } catch (e) {
+    try { localStorage.removeItem(key); } catch (ignored) {}
+    return 0;
+  }
+}
+function writeHighScore(key, score) {
+  const value = Number.isFinite(score) ? Math.max(0, Math.min(HI_MAX, Math.floor(score))) : 0;
+  try { localStorage.setItem(key, String(value)); } catch (e) {}
+  return value;
+}
 function showMenu() {
   if (G) G.state = 'menu';
   const opt = (grp, arr) => `<div class="opts">${arr.map((n, i) => `<button class="btn ${M[grp] === i + (grp === 'mode' ? 1 : 0) ? 'on' : ''}" data-g="${grp}" data-v="${i + (grp === 'mode' ? 1 : 0)}">${n}</button>`).join('')}</div>`;
@@ -825,14 +844,14 @@ function showMenu() {
     <h3>Mapa</h3>${opt('map', MAPS.map(m => m.name))}
     <h3>Dificuldade</h3>${opt('diff', DIFFS.map(d => d.name))}
     <button class="go" data-a="start">Jogar</button>
-    <div class="hi">Recorde (${M.mode} jogador${M.mode > 1 ? 'es' : ''}): ${localStorage.getItem(hiKey()) || 0} pontos</div>
+    <div class="hi">Recorde (${M.mode} jogador${M.mode > 1 ? 'es' : ''}): ${readHighScore(hiKey())} pontos</div>
   </div>`;
   $('#overlay').classList.add('on');
 }
 function finish(win) {
   const g = G; g.state = 'end';
-  const best = Math.max(+localStorage.getItem(hiKey()) || 0, g.score);
-  localStorage.setItem(hiKey(), best);
+  const best = Math.max(readHighScore(hiKey()), Math.max(0, Math.min(HI_MAX, Math.floor(g.score))));
+  writeHighScore(hiKey(), best);
   const kills = g.players.map((p, i) => `Jogador ${i + 1}: ${p.kills} abates`).join(' · ');
   $('#overlay').innerHTML = `<div class="card">
     <h2>${win ? 'Vitória!' : 'A base caiu'}</h2>

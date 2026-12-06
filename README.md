@@ -1,6 +1,7 @@
 # Bastião 3D
 
 > jogo de tower defense em 3D, criado por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/bastiao-3d)
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/bastiao-3d/">

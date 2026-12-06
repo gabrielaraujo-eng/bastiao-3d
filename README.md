@@ -16,6 +16,14 @@
 
 **Bastião 3D** é um tower defense em que você constrói defesas, chama ondas de inimigos e protege o bastião até a última batalha. Planeje a posição das torres e sobreviva às 30 ondas.
 
+## Jogar
+
+- **[Abrir a versão publicada](<https://gabrielaraujo-eng.github.io/bastiao-3d/>)**
+- **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/bastiao-3d)**
+- **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
+
+A versão atual identificada neste repositório é **2.4** e permanece na raiz do projeto.
+
 ## O que foi melhorado nesta separação
 
 Esta versão foi organizada como um projeto independente a partir do jogo publicado, mantendo a versão atual na raiz e o histórico em pastas próprias. Além da documentação própria, foram ajustados:

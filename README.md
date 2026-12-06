@@ -6,7 +6,6 @@
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/bastiao-3d)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/bastiao-3d)
 ![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/bastiao-3d)
-![Link Checker](https://github.com/gabrielaraujo-eng/bastiao-3d/actions/workflows/link-checker.yml/badge.svg)
 ![Deploy Status](https://github.com/gabrielaraujo-eng/bastiao-3d/actions/workflows/pages.yml/badge.svg)
 
 <p align="center">
